@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maxout — Gym PR &amp; Streak Tracker for Android</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #111317;
+      --surface: #181B20;
+      --surface-hover: #1E2229;
+      --border: #282D37;
+      --border-blue: rgba(37, 99, 235, 0.45);
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-soft: rgba(37, 99, 235, 0.14);
+      --text: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --text-dim: #6B7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky Top Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(17, 19, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.025em;
+    }
+
+    .nav-badge {
+      font-size: 0.78rem;
+      color: #93C5FD;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Centered Minimal Hero Section */
+    .hero {
+      padding: 76px 0 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #93C5FD;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+
+    .hero-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, 5.2vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      max-width: 680px;
+      margin-bottom: 20px;
+      color: #FFFFFF;
+    }
+
+    h1 span {
+      color: var(--primary);
+    }
+
+    .hero-subtitle {
+      color: var(--text-muted);
+      font-size: clamp(1rem, 2vw, 1.125rem);
+      line-height: 1.65;
+      max-width: 560px;
+      margin-bottom: 36px;
+    }
+
+    /* Prominent Download Action */
+    .download-wrapper {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .btn-download {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--primary);
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 18px 24px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.32);
+      transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+    }
+
+    .btn-download:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 38px rgba(37, 99, 235, 0.42);
+    }
+
+    .btn-download:active {
+      transform: translateY(0);
+    }
+
+    .btn-download-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-download-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-download-text {
+      text-align: left;
+    }
+
+    .btn-download-title {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .btn-download-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: rgba(239, 246, 255, 0.88);
+      margin-top: 3px;
+    }
+
+    .install-link {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .install-link:hover {
+      color: var(--text);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    /* Section Dividers & Headings */
+    .section {
+      padding: 52px 0;
+      border-top: 1px solid rgba(40, 45, 55, 0.65);
+    }
+
+    .section-header {
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .section-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* 2x2 Essential App Details Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-blue);
+      background: var(--surface-hover);
+    }
+
+    .feature-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      color: #60A5FA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .feature-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .inline-tag {
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+    }
+
+    /* APK Installation Guide Card */
+    .install-card {
+      background: var(--surface);
+      border: 1px solid var(--border-blue);
+      border-radius: 22px;
+      padding: 30px;
+    }
+
+    .install-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .install-badge {
+      background: var(--primary-soft);
+      color: #60A5FA;
+      border: 1px solid var(--border-blue);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .install-card h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .install-lead {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .step-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px;
+    }
+
+    .step-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #60A5FA;
+      margin-bottom: 8px;
+    }
+
+    .step-box h4 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .step-box p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .step-box strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .play-protect-callout {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .play-protect-callout svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #60A5FA;
+    }
+
+    .play-protect-callout strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Minimal Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 36px;
+      margin-top: 20px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .footer-link {
+      color: #60A5FA;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .footer-link:hover {
+      color: #93C5FD;
+    }
+
+    /* Custom Toast Notification (No alert() used) */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border-blue);
+      color: var(--text);
+      padding: 14px 18px;
+      border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      z-index: 100;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 768px) {
+      .hero {
+        padding: 52px 0 44px;
+      }
+
+      .features-grid,
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .install-card {
+        padding: 22px;
+      }
+
+      .toast {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.4 14.4 9.6 9.6" />
+            <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" />
+            <path d="m21.5 21.5-1.4-1.4" />
+            <path d="M3.9 3.9 2.5 2.5" />
+            <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" />
+          </svg>
+        </div>
+        <span class="brand-name">Maxout</span>
+      </a>
+      <span class="nav-badge mono">Android • v1.0 • ~30 MB</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-pill">
+        <span class="hero-pill-dot"></span>
+        <span>Gym PR &amp; Streak Tracker</span>
+      </div>
+
+      <h1>Log every PR.<br /><span>Own your streak.</span></h1>
+
+      <p class="hero-subtitle">
+        A fast, distraction-free gym tracker for Android. Log workouts in one tap, calculate your estimated 1RM across 100+ exercises, and climb the ranks with friends.
+      </p>
+
+      <div class="download-wrapper">
+        <a
+          id="download-apk"
+          href="https://github.com/denxerwtinabalo/maxout-app/releases/download/v1.0/Maxout.apk"
+          download
+          class="btn-download"
+          onclick="triggerDownloadNotice()"
+        >
+          <div class="btn-download-left">
+            <div class="btn-download-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+            </div>
+            <div class="btn-download-text">
+              <span class="btn-download-title">Download Maxout APK</span>
+              <span class="btn-download-sub mono">v1.0 • ~30 MB • Direct Android Install</span>
+            </div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </a>
+
+        <a href="#install-guide" class="install-link">How to install ↓</a>
+      </div>
+
+      <div class="meta-strip mono">
+        <span>Android 8.0+</span>
+        <span>•</span>
+        <span>~30 MB</span>
+        <span>•</span>
+        <span>Free &amp; Ad-Free</span>
+      </div>
+    </section>
+
+    <!-- Essential App Details / Features Grid -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Built for speed between sets</h2>
+        <p class="section-desc">Everything you need to track consistency and strength without bloated menus.</p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Card 1 -->
+        <div class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <h3>One-Tap Gym Tracking</h3>
+          </div>
+          <p>
+            Log your gym days with a single tap, view your monthly training calendar, total sessions, and current streak.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                <path d="M4 22h16" />
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+              </svg>
+            </div>
+            <h3>100+ Exercises &amp; Auto 1RM</h3>
+          </div>
+          <p>
+            Filter by muscle group or equipment (Free Weights, Machines, Cable, Bodyweight), enter weight and reps, and instantly calculate your estimated 1RM.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                <polyline points="16 7 22 7 22 13" />
+              </svg>
+            </div>
+            <h3>PR Points &amp; Progression</h3>
+          </div>
+          <p>
+            Earn PR points every time you beat a personal record and track your strength progress across every lift.
+          </p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <h3>Friends &amp; @tagname</h3>
+          </div>
+          <p>
+            Add friends by their unique <span class="mono inline-tag">@tagname</span> to compare personal records and stay motivated.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- APK Installation Guide Card -->
+    <section id="install-guide" class="section">
+      <div class="install-card">
+        <div class="install-top">
+          <span class="install-badge mono">Android APK</span>
+          <h2>How to Install the APK on Android</h2>
+        </div>
+        <p class="install-lead">
+          Since Maxout is distributed directly as an Android package (<span class="mono">.apk</span>), follow these three quick steps to install it on your phone:
+        </p>
+
+        <div class="steps-grid">
+          <div class="step-box">
+            <span class="step-label mono">STEP 01</span>
+            <h4>Download the File</h4>
+            <p>
+              Tap <strong>"Download Maxout APK"</strong> above and wait for the ~30 MB file to finish downloading.
+            </p>
+          </div>
+
+          <div class="step-box">
+            <span class="step-label mono">STEP 02</span>
+            <h4>Allow Unknown Apps</h4>
+            <p>
+              Open the downloaded <span class="mono">.apk</span> file. If prompted by Android, tap <strong>Settings</strong> and enable <strong>"Allow from this source"</strong>.
+            </p>
+          </div>
+
+          <div class="step-box">
+            <span class="step-label mono">STEP 03</span>
+            <h4>Install &amp; Lift</h4>
+            <p>
+              Tap <strong>Install</strong>, open Maxout, set up your profile, and start logging your PRs.
+            </p>
+          </div>
+        </div>
+
+        <div class="play-protect-callout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <span>
+            <strong>Google Play Protect note:</strong> Because this is a direct APK release outside the Play Store, you may see an unrecognized developer prompt. Tap <strong>More details → Install anyway</strong> to proceed.
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <span>Maxout for Android</span>
+      <a href="https://github.com/denxerwtinabalo/maxout-app/releases/download/v1.0/Maxout.apk" download class="footer-link mono" onclick="triggerDownloadNotice()">Direct APK Download (~30 MB)</a>
+    </div>
+  </footer>
+
+  <!-- Subtle Download Toast -->
+  <div id="download-toast" class="toast" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+    <span>Starting Maxout v1.0 APK download (~30 MB)...</span>
+  </div>
+
+  <script>
+    let toastTimer;
+    function triggerDownloadNotice() {
+      const toast = document.getElementById('download-toast');
+      if (!toast) return;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
